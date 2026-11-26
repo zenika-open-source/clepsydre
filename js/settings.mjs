@@ -5,9 +5,9 @@ const defaultSettings = {
     firstThreshold: 0.8,
     secondThreshold: 0.9,
     thirdThreshold: 0.95,
-    soundEnabled: false,
+    soundEnabled: true,
     orientation: "upward",
-    overtime: true,
+    overtime: false,
 }
 
 let settings;

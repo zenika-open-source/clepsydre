@@ -28,7 +28,7 @@ describe('initSettings', () => {
             showTimer: true,
             soundEnabled: true,
             thirdThreshold: 0.95,
-            overtime: true,
+            overtime: false,
         });
     });
 });
@@ -107,7 +107,7 @@ describe('updateSettingsForm', () => {
     it(`Should update the form with the given settings`, () => {
         const settingsModalElement = { showModal: mock.fn(), close: mock.fn() };
         const settingsFormElement = { ...settingsFormElementEmpty };
-        initSettings({ settingsModalElement, settingsFormElement, soundEnabled: true, durationInSeconds: 123 });
+        initSettings({ settingsModalElement, settingsFormElement, soundEnabled: false, durationInSeconds: 123 });
 
         updateSettingsForm(settingsFormElement);
 
@@ -120,8 +120,8 @@ describe('updateSettingsForm', () => {
             durationSeconds: { value: 3 },
             orientation: { value: 'upward' },
             ["show-timer"]: { checked: true },
-            ["play-sound"]: { checked: true },
-            overtime: { checked: true },
+            ["play-sound"]: { checked: false },
+            overtime: { checked: false },
         });
     });
 });
@@ -143,7 +143,7 @@ describe('resetDefaultSettings', () => {
     it(`Should reset the settings object returned by initSettings`, () => {
         const settingsModalElement = { showModal: mock.fn(), close: mock.fn() };
         const settingsFormElement = { ...settingsFormElementEmpty };
-        const settings = initSettings({ durationInSeconds: 20, soundEnabled: true, settingsModalElement, settingsFormElement });
+        const settings = initSettings({ durationInSeconds: 20, soundEnabled: false, settingsModalElement, settingsFormElement });
 
         submitSettings(customSettingsFormElement);
         resetDefaultSettings(settingsFormElement);
@@ -155,9 +155,9 @@ describe('resetDefaultSettings', () => {
             orientation: 'upward',
             secondThreshold: 0.9,
             showTimer: true,
-            soundEnabled: false,
+            soundEnabled: true,
             thirdThreshold: 0.95,
-            overtime: true,
+            overtime: false,
         });
     });
 

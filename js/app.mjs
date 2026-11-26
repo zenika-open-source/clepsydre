@@ -17,6 +17,7 @@ const totalHeight = window.innerHeight;
 let elapsed = 0;
 let pause = true;
 let animationFrameId = null;
+let hasPlayedEndSound = false;
 const pauseChar = '⏸️';
 const playChar = '▶️';
 
@@ -52,6 +53,7 @@ function displayStart() {
 function resetTimerState(settings) {
   pause = true;
   elapsed = 0;
+  hasPlayedEndSound = false;
 
   if (animationFrameId !== null) {
     cancelAnimationFrame(animationFrameId);
@@ -88,12 +90,17 @@ function startAnimation(startTime = performance.now(), settings) {
     } else if (progress < 1) {
       animationFrameId = requestAnimationFrame(animate);
     } else {
+      // Play the end sound once, whether overtime display is enabled or not
+      if (!hasPlayedEndSound) {
+        hasPlayedEndSound = true;
+        playBeep(settings);
+      }
+
       if (settings.overtime) {
         animationFrameId = requestAnimationFrame(animate);
       } else {
         animationFrameId = null;
         timer.textContent = "00:00";
-        playBeep(settings);
         timer.classList.add("blinking"); // démarre le clignotement
 
         // Arrête le clignotement après 5 secondes

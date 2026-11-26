@@ -93,7 +93,7 @@ function startAnimation(startTime = performance.now(), settings) {
       // Play the end sound once, whether overtime display is enabled or not
       if (!hasPlayedEndSound) {
         hasPlayedEndSound = true;
-        playBeep(settings);
+        playEndSound(settings);
       }
 
       if (settings.overtime) {
@@ -128,24 +128,15 @@ async function requestWakeLock() {
   }
 }
 
-function playBeep(settings) {
+const endSound = new Audio("./notification.ogg");
+
+function playEndSound(settings) {
   if (!settings.soundEnabled) return;
 
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  const audioCtx = new AudioContext();
-
-  const oscillator = audioCtx.createOscillator();
-  const gainNode = audioCtx.createGain();
-
-  oscillator.type = "sine"; // tone type: sine | square | triangle | sawtooth
-  oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // frequency in Hz
-  gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime); // volume
-
-  oscillator.connect(gainNode);
-  gainNode.connect(audioCtx.destination);
-
-  oscillator.start();
-  oscillator.stop(audioCtx.currentTime + 0.3); // play for 0.3s
+  endSound.currentTime = 0;
+  endSound.play().catch((error) => {
+    console.warn(`Impossible de jouer le son de fin : ${error}`);
+  });
 }
 
 function applySettings(settings, timer) {

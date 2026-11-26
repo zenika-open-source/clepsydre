@@ -77,4 +77,6 @@ You can use this url anytime and adapt the duration to your need.
 This project is greatly inspired from the Android app [Presentation Timer from Neuron Digital](https://play.google.com/store/apps/details?id=com.neurondigital.presentationtimer&hl=fr).
 Unfortunately this app only exists on Android and I thought it could be useful on iphones and other devices too.
 
+Notification sound effect courtesy of <a href="https://pixabay.com/users/universfield-28281460/">Official Profile</a> from <a href="https://pixabay.com/sound-effects/">Pixabay</a>
+
 ![with love by zenika](https://img.shields.io/badge/With%20%E2%9D%A4%EF%B8%8F%20by-Zenika-b51432.svg?link=https://oss.zenika.com)

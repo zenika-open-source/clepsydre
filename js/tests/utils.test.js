@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { updateTimer, updateBackground, parseDuration } from "../utils.mjs";
+import { updateTimer, updateBackground, parseDuration, resetBackground } from "../utils.mjs";
 
 describe('Update timer', () => {
   describe('When remaining time is greater than 0', () => {
@@ -53,6 +53,19 @@ describe('updateBackground', () => {
       assert.equal(background.style.height, height);
       assert.equal(background.classList.value.includes(classe), true);
     });
+  });
+});
+
+describe('resetBackground', () => {
+  it('Should clear the height and the state classes', () => {
+    const background = {
+      style: { height: '100px' }, classList: { value: ['ending'] }
+    };
+
+    resetBackground(background);
+
+    assert.equal(background.style.height, '0px');
+    assert.equal(background.classList.value, '');
   });
 });
 

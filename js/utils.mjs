@@ -12,6 +12,11 @@ export function updateBackground({ background, totalHeight, progress, settings }
   background.classList.value = [getClassByProgress(progress, settings)];
 }
 
+export function resetBackground(background) {
+  background.style.height = "0px";
+  background.classList.value = "";
+}
+
 export function parseDuration(durationStr) {
   const DEFAULT = 600; // 10 minutes by default
   if (!durationStr) return DEFAULT;

@@ -1,6 +1,6 @@
 import { describe, it, mock } from "node:test";
 import assert from "node:assert";
-import { initSettings, showSettings, hideSettings, submitSettings, updateSettingsForm } from "../settings.mjs";
+import { initSettings, showSettings, hideSettings, submitSettings, updateSettingsForm, resetDefaultSettings } from "../settings.mjs";
 
 const settingsFormElementEmpty = {
     ["color-scheme"]: { value: undefined },
@@ -123,5 +123,55 @@ describe('updateSettingsForm', () => {
             ["play-sound"]: { checked: true },
             overtime: { checked: true },
         });
+    });
+});
+
+describe('resetDefaultSettings', () => {
+    const customSettingsFormElement = {
+        ["color-scheme"]: { value: 'colorblind-colors' },
+        ["threshold1"]: { value: 10 },
+        ["threshold2"]: { value: 20 },
+        ["threshold3"]: { value: 30 },
+        durationMinutes: { value: 1 },
+        durationSeconds: { value: 1 },
+        orientation: { value: 'right' },
+        ["show-timer"]: { checked: false },
+        ["play-sound"]: { checked: true },
+        overtime: { checked: false },
+    };
+
+    it(`Should reset the settings object returned by initSettings`, () => {
+        const settingsModalElement = { showModal: mock.fn(), close: mock.fn() };
+        const settingsFormElement = { ...settingsFormElementEmpty };
+        const settings = initSettings({ durationInSeconds: 20, soundEnabled: true, settingsModalElement, settingsFormElement });
+
+        submitSettings(customSettingsFormElement);
+        resetDefaultSettings(settingsFormElement);
+
+        assert.deepEqual(settings, {
+            colorScheme: 'zenika-colors',
+            durationInSeconds: 600,
+            firstThreshold: 0.8,
+            orientation: 'upward',
+            secondThreshold: 0.9,
+            showTimer: true,
+            soundEnabled: false,
+            thirdThreshold: 0.95,
+            overtime: true,
+        });
+    });
+
+    it(`Should not mutate the default settings for later resets`, () => {
+        const settingsModalElement = { showModal: mock.fn(), close: mock.fn() };
+        const settingsFormElement = { ...settingsFormElementEmpty };
+        const settings = initSettings({ settingsModalElement, settingsFormElement });
+
+        resetDefaultSettings(settingsFormElement);
+        submitSettings(customSettingsFormElement);
+        resetDefaultSettings(settingsFormElement);
+
+        assert.equal(settings.durationInSeconds, 600);
+        assert.equal(settings.colorScheme, 'zenika-colors');
+        assert.equal(settings.showTimer, true);
     });
 });

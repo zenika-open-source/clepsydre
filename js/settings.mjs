@@ -62,9 +62,10 @@ function updateSettingsForm(settingsForm) {
     settingsForm["overtime"].checked = settings.overtime;
 }
 
-function resetDefaultSettings() {
-    settings = defaultSettings;
-    updateSettingsForm();
+function resetDefaultSettings(settingsForm) {
+    Object.assign(settings, defaultSettings);
+    updateSettingsForm(settingsForm);
+
 }
 
 export { showSettings, hideSettings, submitSettings, updateSettingsForm, resetDefaultSettings, initSettings }

@@ -1,5 +1,5 @@
 // fetch params in url for quick settings
-import { updateBackground, updateTimer, parseDuration } from "./utils.mjs";
+import { updateBackground, updateTimer, parseDuration, resetBackground } from "./utils.mjs";
 import { showSettings, hideSettings, submitSettings, resetDefaultSettings, initSettings } from "./settings.mjs";
 
 // Lecture du paramètre "duration" dans l'URL (en secondes)
@@ -16,6 +16,7 @@ const showSettingsBtn = document.getElementById("showSettings");
 const totalHeight = window.innerHeight;
 let elapsed = 0;
 let pause = true;
+let animationFrameId = null;
 const pauseChar = '⏸️';
 const playChar = '▶️';
 
@@ -48,6 +49,24 @@ function displayStart() {
   startBtn.title = 'start';
 }
 
+function resetTimerState(settings) {
+  pause = true;
+  elapsed = 0;
+
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+
+  timer.classList.remove("blinking", "pause");
+  timer.style.opacity = "";
+  displayStart();
+
+  resetBackground(background);
+
+  timer.textContent = updateTimer(settings.durationInSeconds);
+}
+
 
 
 function startAnimation(startTime = performance.now(), settings) {
@@ -64,13 +83,15 @@ function startAnimation(startTime = performance.now(), settings) {
     updateBackground({ background, totalHeight, progress, settings })
 
     if (pause) {
+      animationFrameId = null;
       return;
     } else if (progress < 1) {
-      requestAnimationFrame(animate);
+      animationFrameId = requestAnimationFrame(animate);
     } else {
       if (settings.overtime) {
-        requestAnimationFrame(animate);
+        animationFrameId = requestAnimationFrame(animate);
       } else {
+        animationFrameId = null;
         timer.textContent = "00:00";
         playBeep(settings);
         timer.classList.add("blinking"); // démarre le clignotement
@@ -83,7 +104,7 @@ function startAnimation(startTime = performance.now(), settings) {
       }
     }
   }
-  requestAnimationFrame(animate);
+  animationFrameId = requestAnimationFrame(animate);
 }
 
 async function requestWakeLock() {
@@ -146,7 +167,11 @@ export function init() {
 
   showSettingsBtn.addEventListener('click', showSettings);
   closeSettingsBtn.addEventListener('click', hideSettings);
-  resetBtn.addEventListener('click', resetDefaultSettings);
+  resetBtn.addEventListener('click', () => {
+    resetDefaultSettings(settingsForm);
+    resetTimerState(settings);
+    applySettings(settings, timer);
+  });
   submitBtn.addEventListener('click', () => {
     submitSettings(settingsForm)
     applySettings(settings, timer);

@@ -57,7 +57,9 @@ body {
   top: 30%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 20em;
+  font-size: clamp(3rem, 20vw, 20em);
+  line-height: 1;
+  white-space: nowrap;
   font-weight: bold;
   color: white;
   text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
@@ -220,5 +222,16 @@ body {
   font-weight: bold;
   text-align: center;
   padding: 0.2em;
-  background: none; 
+  background: none;
+}
+/* Avoid the timer and the start/pause button from overlapping on small screens */
+@media (max-width: 600px), (max-height: 600px) {
+  #timer {
+    top: 20%;
+    font-size: clamp(2.5rem, 18vw, 8em);
+  }
+
+  .action-button {
+    bottom: 6%;
+  }
 }

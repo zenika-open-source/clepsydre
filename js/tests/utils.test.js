@@ -31,40 +31,74 @@ describe('Update timer', () => {
 });
 
 describe('updateBackground', () => {
-  const background = {
-    style: { height: 0 }, classList: { value: [] }
-  }
   const settings = {
     firstThreshold: 0.3,
     secondThreshold: 0.6,
     thirdThreshold: 0.9
   };
 
+  describe('with upward orientation', () => {
+    const background = {
+      style: {}, classList: { value: [] }
+    };
 
-  [
-    { progress: 0.2, height: '20px', classe: 'start' },
-    { progress: 0.5, height: '50px', classe: 'critical' },
-    { progress: 0.8, height: '80px', classe: 'very-critical' },
-    { progress: 0.95, height: '95px', classe: 'ending' }
-  ].forEach(({ progress, height, classe }) => {
-    it(`with a progress of ${progress}, it should update the background height to ${height} and pick class '${classe}'`, () => {
-
-      updateBackground({ background, totalHeight: 100, progress, settings });
-      assert.equal(background.style.height, height);
-      assert.equal(background.classList.value.includes(classe), true);
+    [
+      { progress: 0.2, height: '20px', classe: 'start' },
+      { progress: 0.5, height: '50px', classe: 'critical' },
+      { progress: 0.8, height: '80px', classe: 'very-critical' },
+      { progress: 0.95, height: '95px', classe: 'ending' }
+    ].forEach(({ progress, height, classe }) => {
+      it(`with a progress of ${progress}, it should update the background height to ${height} and pick class '${classe}'`, () => {
+        updateBackground({ background, totalHeight: 100, totalWidth: 200, progress, settings: { ...settings, orientation: 'upward' } });
+        assert.equal(background.style.height, height);
+        assert.equal(background.style.width, '100%');
+        assert.equal(background.classList.value.includes(classe), true);
+      });
     });
+  });
+
+  describe('with right orientation', () => {
+    const background = {
+      style: {}, classList: { value: [] }
+    };
+
+    [
+      { progress: 0.2, width: '40px', classe: 'start' },
+      { progress: 0.5, width: '100px', classe: 'critical' },
+      { progress: 0.8, width: '160px', classe: 'very-critical' },
+      { progress: 0.95, width: '190px', classe: 'ending' }
+    ].forEach(({ progress, width, classe }) => {
+      it(`with a progress of ${progress}, it should update the background width to ${width} and pick class '${classe}'`, () => {
+        updateBackground({ background, totalHeight: 100, totalWidth: 200, progress, settings: { ...settings, orientation: 'right' } });
+        assert.equal(background.style.width, width);
+        assert.equal(background.style.height, '100%');
+        assert.equal(background.classList.value.includes(classe), true);
+      });
+    });
+  });
+
+  it('should fill upward by default when no orientation is set', () => {
+    const background = {
+      style: {}, classList: { value: [] }
+    };
+
+    updateBackground({ background, totalHeight: 100, totalWidth: 200, progress: 0.5, settings });
+
+    assert.equal(background.style.height, '50px');
+    assert.equal(background.style.width, '100%');
   });
 });
 
 describe('resetBackground', () => {
-  it('Should clear the height and the state classes', () => {
+  it('Should clear the size and the state classes', () => {
     const background = {
-      style: { height: '100px' }, classList: { value: ['ending'] }
+      style: { height: '100px', width: '100px' }, classList: { value: ['ending'] }
     };
 
     resetBackground(background);
 
     assert.equal(background.style.height, '0px');
+    assert.equal(background.style.width, '0px');
     assert.equal(background.classList.value, '');
   });
 });

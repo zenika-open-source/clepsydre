@@ -14,6 +14,7 @@ const resetBtn = document.getElementById("resetBtn");
 const submitBtn = document.getElementById("submitBtn");
 const showSettingsBtn = document.getElementById("showSettings");
 const totalHeight = window.innerHeight;
+const totalWidth = window.innerWidth;
 let elapsed = 0;
 let pause = true;
 let finished = false;
@@ -84,7 +85,7 @@ function startAnimation(startTime = performance.now(), settings) {
     const remaining = durationInSeconds - (elapsed / 1000);
     timer.textContent = updateTimer(remaining);
 
-    updateBackground({ background, totalHeight, progress, settings })
+    updateBackground({ background, totalHeight, totalWidth, progress, settings })
 
     if (pause) {
       animationFrameId = null;

@@ -55,7 +55,7 @@ describe('restart button', () => {
       documentElement: { className: "" },
       addEventListener() {},
     };
-    globalThis.window = { innerHeight: 100 };
+    globalThis.window = { innerHeight: 100, innerWidth: 200 };
     globalThis.location = { search: "" };
     globalThis.Audio = class {
       constructor() {
@@ -106,6 +106,7 @@ describe('restart button', () => {
     assert.equal(startBtn.title, "start");
     assert.equal(timer.textContent, "10:00");
     assert.equal(background.style.height, "0px");
+    assert.equal(background.style.width, "0px");
     assert.equal(frameCount, frameCountAtEnd);
   });
 });

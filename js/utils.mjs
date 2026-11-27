@@ -6,13 +6,22 @@ export function updateTimer(secRemaining) {
   return `${secRemaining < 0 ? '+' : ''}${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
-export function updateBackground({ background, totalHeight, progress, settings }) {
-  const currentHeight = Math.floor(totalHeight * progress);
-  background.style.height = `${currentHeight}px`;
+export function updateBackground({ background, totalHeight, totalWidth, progress, settings }) {
+  const orientation = settings.orientation ?? "upward";
+
+  if (orientation === "right") {
+    background.style.height = "100%";
+    background.style.width = `${Math.floor(totalWidth * progress)}px`;
+  } else {
+    background.style.width = "100%";
+    background.style.height = `${Math.floor(totalHeight * progress)}px`;
+  }
+
   background.classList.value = [getClassByProgress(progress, settings)];
 }
 
 export function resetBackground(background) {
+  background.style.width = "0px";
   background.style.height = "0px";
   background.classList.value = "";
 }

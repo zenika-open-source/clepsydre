@@ -1,5 +1,5 @@
 // fetch params in url for quick settings
-import { updateBackground, updateTimer, parseDuration, resetBackground } from "./utils.mjs";
+import { updateBackground, updateTimer, parseDuration, resetBackground, getTimerButtonState, TIMER_BUTTON, TIMER_BUTTON_SYMBOLS } from "./utils.mjs";
 import { showSettings, hideSettings, submitSettings, resetDefaultSettings, initSettings } from "./settings.mjs";
 
 // Lecture du paramètre "duration" dans l'URL (en secondes)
@@ -16,10 +16,9 @@ const showSettingsBtn = document.getElementById("showSettings");
 const totalHeight = window.innerHeight;
 let elapsed = 0;
 let pause = true;
+let finished = false;
 let animationFrameId = null;
 let hasPlayedEndSound = false;
-const pauseChar = '⏸️';
-const playChar = '▶️';
 
 let wakeLock = null;
 
@@ -27,8 +26,7 @@ let wakeLock = null;
 function switchPause(settings) {
   pause = !pause;
   if (pause) {
-    displayStart();
-    pause = true
+    displayTimerButton();
     timer.classList.add("blinking");
     timer.classList.add("pause");
     timer.setAttribute('title', "Click to continue");
@@ -40,19 +38,25 @@ function switchPause(settings) {
   }
 }
 
-function displayPause() {
-  startBtn.innerHTML = pauseChar;
-  startBtn.title = 'pause';
+function displayTimerButton() {
+  const state = getTimerButtonState({ finished, isRunning: !pause });
+  startBtn.innerHTML = TIMER_BUTTON_SYMBOLS[state];
+  startBtn.title = state;
 }
 
-function displayStart() {
-  startBtn.innerHTML = playChar;
-  startBtn.title = 'start';
+function handleStartButtonClick(settings) {
+  const state = getTimerButtonState({ finished, isRunning: !pause });
+  if (state === TIMER_BUTTON.RESTART) {
+    resetTimerState(settings);
+  } else {
+    switchPause(settings);
+  }
 }
 
 function resetTimerState(settings) {
   pause = true;
   elapsed = 0;
+  finished = false;
   hasPlayedEndSound = false;
 
   if (animationFrameId !== null) {
@@ -62,18 +66,16 @@ function resetTimerState(settings) {
 
   timer.classList.remove("blinking", "pause");
   timer.style.opacity = "";
-  displayStart();
+  displayTimerButton();
 
   resetBackground(background);
 
   timer.textContent = updateTimer(settings.durationInSeconds);
 }
 
-
-
 function startAnimation(startTime = performance.now(), settings) {
   requestWakeLock();
-  displayPause();
+  displayTimerButton();
   const { durationInSeconds } = settings;
 
   function animate(time) {
@@ -90,6 +92,11 @@ function startAnimation(startTime = performance.now(), settings) {
     } else if (progress < 1) {
       animationFrameId = requestAnimationFrame(animate);
     } else {
+      if (!finished) {
+        finished = true;
+        displayTimerButton();
+      }
+
       // Play the end sound once, whether overtime display is enabled or not
       if (!hasPlayedEndSound) {
         hasPlayedEndSound = true;
@@ -174,8 +181,8 @@ export function init() {
     submitSettings(settingsForm)
     applySettings(settings, timer);
   });
-  startBtn.addEventListener('click', () => switchPause(settings));
+  startBtn.addEventListener('click', () => handleStartButtonClick(settings));
 
-  displayStart();
+  displayTimerButton();
   applySettings(settings, timer);
 }

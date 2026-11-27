@@ -17,6 +17,23 @@ export function resetBackground(background) {
   background.classList.value = "";
 }
 
+export const TIMER_BUTTON = {
+  START: "start",
+  PAUSE: "pause",
+  RESTART: "restart",
+};
+
+export const TIMER_BUTTON_SYMBOLS = {
+  [TIMER_BUTTON.START]: "▶️",
+  [TIMER_BUTTON.PAUSE]: "⏸️",
+  [TIMER_BUTTON.RESTART]: "🔄",
+};
+
+export function getTimerButtonState({ finished, isRunning }) {
+  if (finished) return TIMER_BUTTON.RESTART;
+  return isRunning ? TIMER_BUTTON.PAUSE : TIMER_BUTTON.START;
+}
+
 export function parseDuration(durationStr) {
   const DEFAULT = 600; // 10 minutes by default
   if (!durationStr) return DEFAULT;

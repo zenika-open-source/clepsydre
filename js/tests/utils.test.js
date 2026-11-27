@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { updateTimer, updateBackground, parseDuration, resetBackground } from "../utils.mjs";
+import { updateTimer, updateBackground, parseDuration, resetBackground, getTimerButtonState, TIMER_BUTTON } from "../utils.mjs";
 
 describe('Update timer', () => {
   describe('When remaining time is greater than 0', () => {
@@ -66,6 +66,21 @@ describe('resetBackground', () => {
 
     assert.equal(background.style.height, '0px');
     assert.equal(background.classList.value, '');
+  });
+});
+
+describe('getTimerButtonState', () => {
+  it('Should show the start button in the initial state', () => {
+    assert.equal(getTimerButtonState({ finished: false, isRunning: false }), TIMER_BUTTON.START);
+  });
+
+  it('Should show the pause button while the timer is running', () => {
+    assert.equal(getTimerButtonState({ finished: false, isRunning: true }), TIMER_BUTTON.PAUSE);
+  });
+
+  it('Should show the restart button once the timer reaches zero', () => {
+    assert.equal(getTimerButtonState({ finished: true, isRunning: true }), TIMER_BUTTON.RESTART);
+    assert.equal(getTimerButtonState({ finished: true, isRunning: false }), TIMER_BUTTON.RESTART);
   });
 });
 
